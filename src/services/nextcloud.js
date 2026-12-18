@@ -32,9 +32,9 @@ export class NextcloudUploader {
     }
   }
 
-  async upload(buffer, relativePath, contentType = 'application/octet-stream') {
+  async upload(buffer, relativePath, contentType = 'application/octet-stream', basePath = this.basePath) {
     if (!this.enabled) return { uploaded: false };
-    const remotePath = [this.basePath, ...relativePath.split(/[\\/]/)].filter(Boolean);
+    const remotePath = [basePath, ...relativePath.split(/[\\/]/)].filter(Boolean);
     const parent = remotePath.slice(0, -1);
     const destination = remotePath.join('/');
 
@@ -58,9 +58,9 @@ export class NextcloudUploader {
     }
   }
 
-  async createPublicShare(relativePath) {
+  async createPublicShare(relativePath, basePath = this.basePath) {
     if (!this.enabled || !this.publicShareEnabled) return null;
-    const pathForShare = `/${[this.basePath, ...relativePath.split(/[\\/]/)].filter(Boolean).join('/')}`;
+    const pathForShare = `/${[basePath, ...relativePath.split(/[\\/]/)].filter(Boolean).join('/')}`;
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), Number.isFinite(this.timeoutMs) ? this.timeoutMs : 30000);
     try {

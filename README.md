@@ -1,6 +1,8 @@
 # WhatsApp Web.js
 
-Prasyarat: Node.js 26 (sudah terdeteksi sebagai `v26.13.1`) dan Google Chrome/Chromium.
+Prasyarat: Node.js 26 (sudah terdeteksi sebagai `v26.13.1`) dan Google Chrome/Chromium. Bot memakai Chrome sistem jika ditemukan di lokasi standar; pada Windows lokasi `Program Files` dan `Program Files (x86)` diperiksa otomatis.
+
+Jika Chrome dipasang di lokasi lain, isi `PUPPETEER_EXECUTABLE_PATH` di `.env` dengan path executable. Alternatifnya, instal Chrome yang cocok dengan versi Puppeteer melalui `npm.cmd exec puppeteer -- browsers install chrome`.
 
 ```powershell
 cd wa
@@ -33,7 +35,9 @@ Logika Ekia berada di `src/skills/ekia/ekia.js` dan template laporan di `src/ski
 
 Kirim `!ekia` untuk memulai percakapan pembuatan laporan. Bot meminta kegiatan, waktu, pelaksanaan, rencana tindak lanjut, lalu bukti foto/dokumen. Ketik `!batal` untuk membatalkan, `!skip` untuk waktu baku atau RTL kosong, dan `!selesai` setelah semua bukti diunggah. Bukti disimpan pada `ekia/<username>/<tahun>/<bulan>/<tanggal>/<kegiatan>/bukti/`; laporan DOCX dibuat dari `format.docx` pada folder kegiatan. Bukti gambar disematkan ke laporan DOCX; video dan dokumen lain hanya disimpan/diunggah dalam subfolder `bukti`. Ekia menerima gambar, video, PDF, Word, Excel, dan PowerPoint; gambar dikonversi ke WebP hanya bila ukurannya lebih kecil. File skrip, kode sumber, dan executable—misalnya `.php`, `.js`, `.py`, `.sh`, `.exe`—ditolak.
 
-Untuk menyimpan foto kegiatan tanpa membuat laporan, kirim foto pertama bersama `!ekia1 nama-kegiatan`. Foto album berikutnya dari pengirim yang sama akan dikumpulkan selama `EKIA_ALBUM_WINDOW_MS` (bawaan 15 detik). Setelah seluruh foto berhasil diunggah, bot mengirim tautan public share kegiatan dan menghapus salinan lokal. Jika satu unggahan gagal, folder lokal dipertahankan. Alur laporan `!ekia` menerapkan pembersihan lokal yang sama setelah seluruh bukti dan DOCX berhasil diunggah.
+Untuk menyimpan lampiran kegiatan tanpa membuat laporan, kirim file pertama bersama `!ekia1 nama-kegiatan`. Lampiran berikutnya dari pengirim yang sama akan dikumpulkan selama `EKIA_ALBUM_WINDOW_MS` (bawaan 15 detik). File pemrograman dan executable ditolak; lampiran lainnya disimpan apa adanya, sementara gambar dapat dikompres. Setelah seluruh lampiran berhasil diunggah, bot mengirim tautan public share kegiatan dan menghapus salinan lokal. Jika satu unggahan gagal, folder lokal dipertahankan. Alur laporan `!ekia` menerapkan pembersihan lokal yang sama setelah seluruh bukti dan DOCX berhasil diunggah.
+
+Untuk mencatat surat masuk, kirim PDF dengan caption/pesan `!surat`. Bot membaca pengirim, perihal, dan tanggal surat dari teks PDF, mengunggahnya ke Nextcloud pada `surat/<pengirim>/<tahun>/<tanggal>_<nama-file>`, lalu menyimpan metadata dan path Nextcloud di tabel MySQL `surat_masuk`. PDF hasil pindai tanpa teks yang dapat diseleksi belum didukung.
 
 > whatsapp-web.js memakai otomasi WhatsApp Web; penggunaan akun harus mematuhi ketentuan WhatsApp.
 
