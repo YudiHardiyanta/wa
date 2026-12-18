@@ -37,7 +37,7 @@ Kirim `!ekia` untuk memulai percakapan pembuatan laporan. Bot meminta kegiatan, 
 
 Untuk menyimpan lampiran kegiatan tanpa membuat laporan, kirim file pertama bersama `!ekia1 nama-kegiatan`. Lampiran berikutnya dari pengirim yang sama akan dikumpulkan selama `EKIA_ALBUM_WINDOW_MS` (bawaan 15 detik). File pemrograman dan executable ditolak; lampiran lainnya disimpan apa adanya, sementara gambar dapat dikompres. Setelah seluruh lampiran berhasil diunggah, bot mengirim tautan public share kegiatan dan menghapus salinan lokal. Jika satu unggahan gagal, folder lokal dipertahankan. Alur laporan `!ekia` menerapkan pembersihan lokal yang sama setelah seluruh bukti dan DOCX berhasil diunggah.
 
-Untuk mencatat surat masuk, kirim PDF dengan caption/pesan `!surat`. Bot membaca pengirim, perihal, dan tanggal surat dari teks PDF, mengunggahnya ke Nextcloud pada `surat/<pengirim>/<tahun>/<tanggal>_<nama-file>`, lalu menyimpan metadata dan path Nextcloud di tabel MySQL `surat_masuk`. PDF hasil pindai tanpa teks yang dapat diseleksi belum didukung.
+Setiap PDF yang diterima bot diperiksa untuk metadata surat. Jika pengirim, perihal, dan tanggal surat berhasil dikenali, PDF diunggah ke Nextcloud pada `surat/<pengirim>/<tahun>/<tanggal>_<nama-file>`, lalu metadata dan path Nextcloud dicatat di tabel MySQL `surat_masuk`; bot membalas dengan link share. PDF lain dilewatkan tanpa balasan oleh pencatat surat. PDF hasil pindai tanpa teks yang dapat diseleksi belum didukung.
 
 > whatsapp-web.js memakai otomasi WhatsApp Web; penggunaan akun harus mematuhi ketentuan WhatsApp.
 

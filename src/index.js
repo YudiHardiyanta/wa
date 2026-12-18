@@ -53,8 +53,8 @@ client.on('message_create', async (message) => {
     return;
   }
 
-  if (await handleEkiaAttachmentMessage(message)) return;
   if (await handleSuratMessage(message)) return;
+  if (await handleEkiaAttachmentMessage(message)) return;
   await handleEkiaMessage(message);
 });
 

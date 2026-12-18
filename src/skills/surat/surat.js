@@ -143,34 +143,26 @@ function metadataFrom(lines) {
 
 /** Menyimpan surat PDF, mengambil metadata teksnya, dan merekam metadata di MySQL. */
 export async function handleSuratMessage(message) {
-  const command = /^!surat(?:\s|$)/i.test(message.body.trim());
-  if (!command) return false;
-  if (!message.hasMedia) {
-    await message.reply('Gunakan !surat dengan melampirkan file PDF pada pesan yang sama.');
-    return true;
-  }
+  if (!message.hasMedia) return false;
 
   let pdf;
   let uploadedPath = null;
   let shareUrl = null;
+  let recognizedLetter = false;
   try {
     const media = await message.downloadMedia();
     if (!media || (media.mimetype !== 'application/pdf' && path.extname(media.filename || '').toLowerCase() !== '.pdf')) {
-      await message.reply('Lampiran !surat harus berupa PDF.');
-      return true;
+      return false;
     }
     pdf = Buffer.from(media.data, 'base64');
     if (pdf.subarray(0, 5).toString('ascii') !== '%PDF-') {
-      await message.reply('File lampiran bukan PDF yang valid.');
-      return true;
+      return false;
     }
 
     const meta = metadataFrom(await pdfLines(pdf));
     const missing = [!meta.sender && 'pengirim surat', !meta.subject && 'perihal surat', !meta.date && 'tanggal surat'].filter(Boolean);
-    if (missing.length) {
-      await message.reply(`Metadata surat belum dapat dibaca dengan pasti (${missing.join(', ')}). PDF belum disimpan. Pastikan PDF berisi teks yang dapat diseleksi.`);
-      return true;
-    }
+    if (missing.length) return false;
+    recognizedLetter = true;
 
     let filename = safeSegment(media.filename ? path.basename(media.filename) : 'surat.pdf', 'surat.pdf');
     if (path.extname(filename).toLowerCase() !== '.pdf') filename = `${path.parse(filename).name}.pdf`;
@@ -194,7 +186,8 @@ export async function handleSuratMessage(message) {
     const shareInfo = shareUrl ? `Link share: ${shareUrl}` : 'Link share belum dapat dibuat. Pastikan fitur public share Nextcloud aktif.';
     await message.reply(`Surat berhasil diproses.\nPengirim: ${meta.sender}\nPerihal: ${meta.subject}\nTanggal: ${meta.date}\n${shareInfo}`);
   } catch (error) {
-    console.error('Gagal memproses !surat:', error);
+    console.error('Gagal membaca atau menyimpan PDF surat:', error);
+    if (!recognizedLetter) return false;
     if (uploadedPath) {
       const shareInfo = shareUrl ? ` Link share: ${shareUrl}` : '';
       await message.reply(`PDF sudah terunggah ke Nextcloud, tetapi pencatatan database gagal. Metadata belum tercatat.${shareInfo}`);
